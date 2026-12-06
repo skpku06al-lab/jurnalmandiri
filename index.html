@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jurnal Refleksi Kemandirian Murid - SMP Negeri 3 Wates</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Supabase JS SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+
+        /* Styling khusus saat mode Cetak / Print PDF */
+        @media print {
+            body {
+                background-color: white !important;
+                color: black !important;
+                font-size: 11pt;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            .tab-content {
+                display: block !important;
+                page-break-after: always;
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+                margin-bottom: 2rem;
+            }
+            .tab-content:last-child {
+                page-break-after: auto;
+            }
+            input, textarea, select {
+                border: none !important;
+                border-bottom: 1px solid #94a3b8 !important;
+                background: transparent !important;
+                padding: 2px 0 !important;
+                resize: none !important;
+            }
+            .card-box {
+                border: 1px solid #cbd5e1 !important;
+                box-shadow: none !important;
+            }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-slate-900 text-white shadow-md sticky top-0 z-40 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Brand / Title -->
+                <div class="flex items-center space-x-3">
+                    <div class="bg-emerald-500 p-2 rounded-lg text-slate-900 font-bold">
+                        <i data-lucide="book-open-check" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-sm sm:text-base font-bold tracking-tight leading-tight">Jurnal Refleksi Kemandirian</h1>
+                        <p class="text-xs text-slate-400">SMP Negeri 3 Wates • Penguatan Karakter (A.3.12)</p>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex items-center space-x-2 sm:space-x-3">
+                    <!-- Status Koneksi Supabase -->
+                    <button onclick="openSupabaseModal()" id="db-status-btn" class="flex items-center space-x-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">
+                        <span id="db-indicator" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                        <span id="db-status-text" class="hidden sm:inline">Mode Lokal (Klik Setup DB)</span>
+                        <span class="sm:hidden">DB</span>
+                    </button>
+
+                    <!-- Tombol Simpan -->
+                    <button onclick="saveJournalData()" class="flex items-center space-x-1.5 bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg text-xs sm:text-sm font-medium shadow-sm transition">
+                        <i data-lucide="save" class="w-4 h-4"></i>
+                        <span>Simpan</span>
+                    </button>
+
+                    <!-- Tombol Cetak / PDF -->
+                    <button onclick="window.print()" class="flex items-center space-x-1.5 bg-slate-700 hover:bg-slate-600 text-white px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition" title="Cetak atau Simpan PDF">
+                        <i data-lucide="printer" class="w-4 h-4"></i>
+                        <span class="hidden md:inline">Cetak Jurnal</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- Header Dokumen (Tampil di Layar & Cetak) -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 sm:p-6 mb-6 card-box">
+            <div class="flex flex-col md:flex-row md:justify-between md:items-start border-b border-slate-200 pb-4 mb-5 gap-4">
+                <div>
+                    <span class="inline-block px-2.5 py-1 bg-emerald-100 text-emerald-800 text-xs font-semibold rounded-md mb-2">
+                        Penguatan Karakter: Kemandirian (A.3.12)
+                    </span>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Jurnal Refleksi Kemandirian Murid</h2>
+                    <p class="text-sm text-slate-600 font-medium mt-0.5">SMP Negeri 3 Wates • Tahun Pelajaran 2026/2027</p>
+                </div>
+                <div class="flex items-center gap-2 no-print">
+                    <button onclick="toggleGuide()" class="text-xs sm:text-sm flex items-center gap-1.5 text-slate-600 hover:text-emerald-700 bg-slate-100 hover:bg-emerald-50 px-3 py-2 rounded-lg font-medium transition">
+                        <i data-lucide="info" class="w-4 h-4"></i>
+                        <span>Alur & Panduan</span>
+                    </button>
+                    <button onclick="openTeacherExamples()" class="text-xs sm:text-sm flex items-center gap-1.5 text-slate-600 hover:text-blue-700 bg-slate-100 hover:bg-blue-50 px-3 py-2 rounded-lg font-medium transition">
+                        <i data-lucide="lightbulb" class="w-4 h-4"></i>
+                        <span>Contoh Tujuan</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Collapsible Panduan Jurnal -->
+            <div id="guide-section" class="hidden bg-slate-50 rounded-lg p-4 mb-5 border border-slate-200 text-sm text-slate-700 space-y-2 no-print">
+                <h3 class="font-bold text-slate-900 flex items-center gap-1.5">
+                    <i data-lucide="compass" class="w-4 h-4 text-emerald-600"></i> Tentang & Alur Penggunaan Jurnal Setiap Pekan
+                </h3>
+                <p class="text-xs text-slate-600">Jurnal ini membantu murid menetapkan tujuan belajar, memilih cara belajar, mengatur waktu, dan menyelesaikan tugas secara mandiri, lalu merefleksikannya. Dipakai di semua mata pelajaran dan dipantau wali kelas setiap pekan.</p>
+                <ol class="list-decimal list-inside space-y-1 text-xs sm:text-sm pl-1">
+                    <li><strong>Senin pagi (10 menit, bersama wali kelas):</strong> murid mengisi Bagian 1 (Rencana Belajar Pekan Ini).</li>
+                    <li><strong>Setiap pelajaran (2-3 menit di awal & akhir):</strong> guru mapel meminta murid menulis tujuan belajar hari itu dan mencentang hasilnya (Bagian 2).</li>
+                    <li><strong>Jumat (10 menit):</strong> murid mengisi Bagian 3 (Refleksi Akhir Pekan) dan menilai diri dengan skala kemandirian.</li>
+                    <li><strong>Jumat/Senin berikutnya:</strong> wali kelas membaca, memberi umpan balik, dan paraf (Bagian 4).</li>
+                    <li><strong>Setiap bulan:</strong> murid dan wali kelas mengisi Rekap Bulanan (Bagian 5). Orang tua/wali memberi paraf.</li>
+                </ol>
+                <div class="p-2.5 bg-amber-50 border border-amber-200 rounded text-xs text-amber-800 mt-2">
+                    <strong>Catatan untuk Guru:</strong> Jurnal tidak dinilai benar atau salah dan bukan bagian dari nilai rapor. Yang dihargai adalah kejujuran dan perkembangan murid. Beri umpan balik berupa pertanyaan atau saran satu langkah, bukan hukuman.
+                </div>
+            </div>
+
+            <!-- Identitas Murid & Selector Pekan -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Nama Murid</label>
+                    <input type="text" id="student_name" placeholder="Nama lengkap murid..." class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Kelas / No. Absen</label>
+                    <input type="text" id="student_class" placeholder="Contoh: VIII A / 14" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Wali Kelas</label>
+                    <input type="text" id="homeroom_teacher" placeholder="Nama Wali Kelas..." class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Semester / Tahun Pelajaran</label>
+                    <input type="text" id="semester_year" value="Ganjil / 2026-2027" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
+                </div>
+            </div>
+
+            <!-- Baris Pemilihan Pekan & Tanggal -->
+            <div class="mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex flex-wrap items-center gap-3">
+                    <div class="flex items-center gap-2">
+                        <label class="text-sm font-semibold text-slate-700">Pekan ke-</label>
+                        <select id="week_number" onchange="handleWeekChange()" class="px-3 py-1.5 bg-emerald-50 border border-emerald-300 text-emerald-900 font-bold rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <!-- Diisi via JS 1-20 -->
+                        </select>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <label class="text-sm text-slate-600">Tanggal:</label>
+                        <input type="date" id="date_start" class="px-2.5 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <span class="text-slate-400 text-sm">s.d.</span>
+                        <input type="date" id="date_end" class="px-2.5 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                </div>
+                
+                <!-- Tombol Muat Data dari Supabase -->
+                <div class="no-print">
+                    <button onclick="loadFromSupabase()" id="btn-load-cloud" class="hidden text-xs bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-3 py-1.5 rounded-lg font-medium flex items-center gap-1.5 transition">
+                        <i data-lucide="cloud-download" class="w-3.5 h-3.5"></i>
+                        <span>Muat Data Pekan Ini dari Cloud</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs (Hanya tampil di Layar) -->
+        <div class="flex overflow-x-auto space-x-2 pb-2 mb-6 no-print" role="tablist">
+            <button onclick="switchTab('bagian1')" id="tab-bagian1" class="tab-btn active whitespace-nowrap px-4 py-2.5 rounded-lg text-sm font-semibold bg-emerald-600 text-white shadow-sm transition flex items-center gap-2">
+                <span class="w-5 h-5 rounded-full bg-white/20 text-xs flex items-center justify-center">1</span>
+                Rencana Belajar (Senin)
+            </button>
+            <button onclick="switchTab('bagian2')" id="tab-bagian2" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-lg text-sm font-semibold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 transition flex items-center gap-2">
+                <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 text-xs flex items-center justify-center">2</span>
+                Catatan Harian
+            </button>
+            <button onclick="switchTab('bagian3')" id="tab-bagian3" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-lg text-sm font-semibold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 transition flex items-center gap-2">
+                <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 text-xs flex items-center justify-center">3</span>
+                Refleksi & Penilaian Diri (Jumat)
+            </button>
+            <button onclick="switchTab('bagian4')" id="tab-bagian4" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-lg text-sm font-semibold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 transition flex items-center gap-2">
+                <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 text-xs flex items-center justify-center">4</span>
+                Pemantauan Wali Kelas
+            </button>
+            <button onclick="switchTab('bagian5')" id="tab-bagian5" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-lg text-sm font-semibold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 transition flex items-center gap-2">
+                <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 text-xs flex items-center justify-center">5</span>
+                Rekap Bulanan
+            </button>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- BAGIAN 1: RENCANA BELAJAR PEKAN INI (DIISI HARI SENIN)      -->
+        <!-- ========================================================= -->
+        <section id="content-bagian1" class="tab-content bg-white rounded-xl shadow-sm border border-slate-200 p-5 sm:p-6 card-box">
+            <div class="border-b border-slate-200 pb-3 mb-5">
+                <h3 class="text-lg font-bold text-slate-900">Bagian 1. Rencana Belajar Pekan Ini</h3>
+                <p class="text-xs text-slate-500">Diisi setiap hari Senin pagi bersama wali kelas (10 menit).</p>
+            </div>
+
+            <div class="space-y-5">
+                <!-- Pertanyaan 1 -->
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+                    <label class="block text-sm font-semibold text-slate-800 mb-1">
+                        1. Satu tujuan belajar terpenting pekan ini
+                    </label>
+                    <p class="text-xs text-slate-500 mb-2">Tulis spesifik, contoh: <em>"Saya bisa menyelesaikan 5 soal pecahan tanpa bantuan"</em></p>
+                    <textarea id="b1_goal" rows="2" placeholder="Tuliskan tujuan belajar spesifikmu pekan ini..." class="w-full p-3 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                </div>
+
+                <!-- Pertanyaan 2 -->
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+                    <label class="block text-sm font-semibold text-slate-800 mb-2">
+                        2. Mata pelajaran yang paling perlu perhatian saya
+                    </label>
+                    <input type="text" id="b1_subject" placeholder="Contoh: Matematika, IPA, Bahasa Inggris..." class="w-full p-3 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+
+                <!-- Pertanyaan 3 (Pilihan Cara Belajar) -->
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+                    <label class="block text-sm font-semibold text-slate-800 mb-2">
+                        3. Cara belajar yang akan saya pilih (boleh pilih lebih dari satu)
+                    </label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 mt-2">
+                        <label class="flex items-center space-x-2.5 p-2.5 bg-white border border-slate-200 rounded-lg cursor-pointer hover:bg-emerald-50/50 transition">
+                            <input type="checkbox" name="b1_methods" value="Membaca ulang" class="w-4 h-4 text-emerald-600 rounded focus:ring-emerald-500">
+                            <span class="text-sm text-slate-700">Membaca ulang</span>
+                        </label>
+                        <label class="flex items-center space-x-2.5 p-2.5 bg-white border border-slate-200 rounded-lg cursor-pointer hover:bg-emerald-50/50 transition">
+                            <input type="checkbox" name="b1_methods" value="Membuat ringkasan/peta pikiran" class="w-4 h-4 text-emerald-600 rounded focus:ring-emerald-500">
+                            <span class="text-sm text-slate-700">Membuat ringkasan / peta pikiran</span>
+                        </label>
+                        <label class="flex items-center space-x-2.5 p-2.5 bg-white border border-slate-200 rounded-lg cursor-pointer hover:bg-emerald-50/50 transition">
+                            <input type="checkbox" name="b1_methods" value="Latihan soal" class="w-4 h-4 text-emerald-600 rounded focus:ring-emerald-500">
+                            <span class="text-sm text-slate-700">Latihan soal</span>
+                        </label>
+                        <label class="flex items-center space-x-2.5 p-2.5 bg-white border border-slate-200 rounded-lg cursor-pointer hover:bg-emerald-50/50 transition">
+                            <input type="checkbox" name="b1_methods" value="Diskusi dengan teman" class="w-4 h-4 text-emerald-600 rounded focus:ring-emerald-500">
+                            <span class="text-sm text-slate-700">Diskusi dengan teman</span>
+                        </label>
+                        <label class="flex items-center space-x-2.5 p-2.5 bg-white border border-slate-200 rounded-lg cursor-pointer hover:bg-emerald-50/50 transition">
+                            <input type="checkbox" name="b1_methods" value="Bertanya kepada guru" class="w-4 h-4 text-emerald-600 rounded focus:ring-emerald-500">
+                            <span class="text-sm text-slate-700">Bertanya kepada guru</span>
+                        </label>
+                        <label class="flex items-center space-x-2.5 p-2.5 bg-white border border-slate-200 rounded-lg cursor-pointer hover:bg-emerald-50/50 transition">
+                            <input type="checkbox" name="b1_methods" value="Menonton video/sumber belajar" class="w-4 h-4 text-emerald-600 rounded focus:ring-emerald-500">
+                            <span class="text-sm text-slate-700">Menonton video / sumber belajar</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Pertanyaan 4 -->
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+                    <label class="block text-sm font-semibold text-slate-800 mb-2">
+                        4. Waktu belajar mandiri saya (hari, jam, lama)
+                    </label>
+                    <input type="text" id="b1_schedule" placeholder="Contoh: Senin - Kamis, pukul 19.00 - 20.00 WIB (1 jam)" class="w-full p-3 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+
+                <!-- Pertanyaan 5 -->
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+                    <label class="block text-sm font-semibold text-slate-800 mb-2">
+                        5. Tugas/proyek yang harus selesai pekan ini dan batas waktunya
+                    </label>
+                    <textarea id="b1_tasks" rows="2" placeholder="Tuliskan daftar tugas dan tenggat pengumpulannya..." class="w-full p-3 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                </div>
+
+                <!-- Pertanyaan 6 -->
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+                    <label class="block text-sm font-semibold text-slate-800 mb-2">
+                        6. Hal yang bisa membuat saya tertunda, dan cara saya mengatasinya
+                    </label>
+                    <textarea id="b1_obstacles" rows="2" placeholder="Contoh: Terlalu lama bermain HP -> Cara mengatasi: Menaruh HP di luar kamar saat jam belajar" class="w-full p-3 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- BAGIAN 2: CATATAN HARIAN BELAJAR MANDIRI                  -->
+        <!-- ========================================================= -->
+        <section id="content-bagian2" class="tab-content hidden bg-white rounded-xl shadow-sm border border-slate-200 p-5 sm:p-6 card-box">
+            <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center border-b border-slate-200 pb-3 mb-5 gap-2">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900">Bagian 2. Catatan Harian Belajar Mandiri</h3>
+                    <p class="text-xs text-slate-500">Diisi setiap pelajaran. Pilih <strong>✓</strong> jika tercapai, <strong>½</strong> jika sebagian, <strong>X</strong> jika belum.</p>
+                </div>
+                <button onclick="addDailyRow()" class="no-print self-start sm:self-auto text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1 transition">
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Baris
+                </button>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse min-w-[700px]">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-700 text-xs uppercase tracking-wider border-y border-slate-200">
+                            <th class="p-3 w-36">Hari / Tanggal</th>
+                            <th class="p-3 w-40">Mata Pelajaran</th>
+                            <th class="p-3">Tujuan Belajar Saya Hari Ini</th>
+                            <th class="p-3 w-32 text-center">Hasil (✓ / ½ / X)</th>
+                            <th class="p-3">Inisiatif yang Saya Lakukan<br><span class="text-[10px] font-normal lowercase text-slate-500">(bertanya, membantu teman, mencari sumber sendiri)</span></th>
+                            <th class="p-3 w-10 no-print"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="daily-log-body" class="divide-y divide-slate-200 text-sm">
+                        <!-- Diisi otomatis oleh JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="mt-5 pt-4 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 p-3.5 rounded-lg">
+                <span class="text-xs font-medium text-slate-600">Paraf guru mapel (opsional, cukup pada pelajaran yang menugaskan):</span>
+                <input type="text" id="b2_teacher_sign" placeholder="Nama / Inisial Guru Mapel..." class="sm:w-64 px-3 py-1.5 bg-white border border-slate-300 rounded-md text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- BAGIAN 3: REFLEKSI AKHIR PEKAN & PENILAIAN DIRI (JUMAT)   -->
+        <!-- ========================================================= -->
+        <section id="content-bagian3" class="tab-content hidden bg-white rounded-xl shadow-sm border border-slate-200 p-5 sm:p-6 card-box">
+            <div class="border-b border-slate-200 pb-3 mb-5">
+                <h3 class="text-lg font-bold text-slate-900">Bagian 3. Refleksi Akhir Pekan</h3>
+                <p class="text-xs text-slate-500">Diisi setiap hari Jumat (10 menit) untuk mengevaluasi proses belajar mandiri selama sepekan.</p>
+            </div>
+
+            <!-- Pertanyaan Refleksi -->
+            <div class="space-y-4 mb-8">
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+                    <label class="block text-sm font-semibold text-slate-800 mb-2">
+                        1. Apakah tujuan belajar pekan ini tercapai? (Ya / Sebagian / Belum) Jelaskan.
+                    </label>
+                    <div class="flex gap-3 mb-2">
+                        <label class="inline-flex items-center gap-1.5 text-sm bg-white px-3 py-1.5 rounded-lg border border-slate-200 cursor-pointer">
+                            <input type="radio" name="b3_achieved_status" value="Ya" class="text-emerald-600"> Ya
+                        </label>
+                        <label class="inline-flex items-center gap-1.5 text-sm bg-white px-3 py-1.5 rounded-lg border border-slate-200 cursor-pointer">
+                            <input type="radio" name="b3_achieved_status" value="Sebagian" class="text-emerald-600"> Sebagian
+                        </label>
+                        <label class="inline-flex items-center gap-1.5 text-sm bg-white px-3 py-1.5 rounded-lg border border-slate-200 cursor-pointer">
+                            <input type="radio" name="b3_achieved_status" value="Belum" class="text-emerald-600"> Belum
+                        </label>
+                    </div>
+                    <textarea id="b3_achieved_desc" rows="2" placeholder="Jelaskan alasan pencapaianmu..." class="w-full p-3 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+                        <label class="block text-sm font-semibold text-slate-800 mb-2">
+                            2. Cara belajar apa yang paling membantu saya? Mengapa?
+                        </label>
+                        <textarea id="b3_best_method" rows="3" placeholder="Tuliskan cara belajar paling efektif dan alasannya..." class="w-full p-3 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                    </div>
+
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+                        <label class="block text-sm font-semibold text-slate-800 mb-2">
+                            3. Tugas apa yang selesai tepat waktu? Tugas apa yang terlambat, dan apa penyebabnya?
+                        </label>
+                        <textarea id="b3_tasks_status" rows="3" placeholder="Evaluasi ketepatan waktu pengerjaan tugas..." class="w-full p-3 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                    </div>
+
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+                        <label class="block text-sm font-semibold text-slate-800 mb-2">
+                            4. Saya bangga pada diri sendiri karena...
+                        </label>
+                        <textarea id="b3_proud_of" rows="2" placeholder="Apresiasi hal baik yang berhasil kamu lakukan pekan ini..." class="w-full p-3 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                    </div>
+
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+                        <label class="block text-sm font-semibold text-slate-800 mb-2">
+                            5. Satu hal yang akan saya perbaiki pekan depan
+                        </label>
+                        <textarea id="b3_improvement" rows="2" placeholder="Tuliskan target perbaikan spesifik..." class="w-full p-3 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+                    <label class="block text-sm font-semibold text-slate-800 mb-2">
+                        6. Bantuan yang saya butuhkan (dari guru, teman, atau orang tua)
+                    </label>
+                    <input type="text" id="b3_help_needed" placeholder="Tuliskan dukungan yang kamu perlukan..." class="w-full p-3 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+            </div>
+
+            <!-- Penilaian Diri (Skala Kemandirian) -->
+            <div class="border-t border-slate-200 pt-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-4 gap-2">
+                    <div>
+                        <h4 class="text-base font-bold text-slate-900">Penilaian Diri Skala Kemandirian</h4>
+                        <p class="text-xs text-slate-500">Pilih satu angka pada setiap baris sesuai kondisi dirimu pekan ini.</p>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-200 px-4 py-2 rounded-lg flex items-center gap-2">
+                        <span class="text-xs font-medium text-emerald-800">Rata-rata Skor:</span>
+                        <span id="self-eval-avg" class="text-lg font-bold text-emerald-700">0.0</span>
+                        <span class="text-xs text-emerald-600">/ 4.0</span>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full border-collapse border border-slate-200 text-sm min-w-[650px]">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-800 text-xs">
+                                <th class="border border-slate-200 p-3 text-left w-2/5">Aspek Kemandirian</th>
+                                <th class="border border-slate-200 p-2 text-center w-[15%]">1<br><span class="font-normal text-[11px] text-slate-500">Perlu bimbingan</span></th>
+                                <th class="border border-slate-200 p-2 text-center w-[15%]">2<br><span class="font-normal text-[11px] text-slate-500">Mulai tumbuh</span></th>
+                                <th class="border border-slate-200 p-2 text-center w-[15%]">3<br><span class="font-normal text-[11px] text-slate-500">Berkembang</span></th>
+                                <th class="border border-slate-200 p-2 text-center w-[15%]">4<br><span class="font-normal text-[11px] text-slate-500">Mandiri</span></th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200" onchange="calculateSelfEvalAverage()">
+                            <!-- Aspek 1 -->
+                            <tr class="hover:bg-slate-50">
+                                <td class="border border-slate-200 p-3">
+                                    <strong class="text-slate-800">Menetapkan tujuan:</strong>
+                                    <span class="text-slate-600 block text-xs mt-0.5">Saya menulis tujuan belajar sendiri</span>
+                                </td>
+                                <td class="border border-slate-200 p-2 text-center"><input type="radio" name="eval_1" value="1" class="w-4 h-4 text-emerald-600 cursor-pointer"></td>
+                                <td class="border border-slate-200 p-2 text-center"><input type="radio" name="eval_1" value="2" class="w-4 h-4 text-emerald-600 cursor-pointer"></td>
+                                <td class="border border-slate-200 p-2 text-center"><input type="radio" name="eval_1" value="3" class="w-4 h-4 text-emerald-600 cursor-pointer"></td>
+                                <td class="border border-slate-200 p-2 text-center"><input type="radio" name="eval_1" value="4" class="w-4 h-4 text-emerald-600 cursor-pointer"></td>
+                            </tr>
+                            <!-- Aspek 2 -->
+                            <tr class="hover:bg-slate-50">
+                                <td class="border border-slate-200 p-3">
+                                    <strong class="text-slate-800">Mengatur waktu:</strong>
+                                    <span class="text-slate-600 block text-xs mt-0.5">Saya belajar dan mengumpulkan tugas sesuai jadwal</span>
+                                </td>
+                                <td class="border border-slate-200 p-2 text-center"><input type="radio" name="eval_2" value="1" class="w-4 h-4 text-emerald-600 cursor-pointer"></td>
+                                <td class="border border-slate-200 p-2 text-center"><input type="radio" name="eval_2" value="2" class="w-4 h-4 text-emerald-600 cursor-pointer"></td>
+                                <td class="border border-slate-200 p-2 text-center"><input type="radio" name="eval_2" value="3" class="w-4 h-4 text-emerald-600 cursor-pointer"></td>
+                                <td class="border border-slate-200 p-2 text-center"><input type="radio" name="eval_2" value="4" class="w-4 h-4 text-emerald-600 cursor-pointer"></td>
+                            </tr>
+                            <!-- Aspek 3 -->
+                            <tr class="hover:bg-slate-50">
+                                <td class="border border-slate-200 p-3">
+                                    <strong class="text-slate-800">Berinisiatif:</strong>
+                                    <span class="text-slate-600 block text-xs mt-0.5">Saya bertanya atau mencari sumber belajar tanpa disuruh</span>
+                                </td>
+                                <td class="border border-slate-200 p-2 text-center"><input type="radio" name="eval_3" value="1" class="w-4 h-4 text-emerald-600 cursor-pointer"></td>
+                                <td class="border border-slate-200 p-2 text-center"><input type="radio" name="eval_3" value="2" class="w-4 h-4 text-emerald-600 cursor-pointer"></td>
+                                <td class="border border-slate-200 p-2 text-center"><input type="radio" name="eval_3" value="3" class="w-4 h-4 text-emerald-600 cursor-pointer"></td>
+                                <td class="border border-slate-200 p-2 text-center"><input type="radio" name="eval_3" value="4" class="w-4 h-4 text-emerald-600 cursor-pointer"></td>
+                            </tr>
+                            <!-- Aspek 4 -->
+                            <tr class="hover:bg-slate-50">
+                                <td class="border border-slate-200 p-3">
+                                    <strong class="text-slate-800">Bertanggung jawab:</strong>
+                                    <span class="text-slate-600 block text-xs mt-0.5">Saya menyelesaikan tugas dan mengakui kesalahan</span>
+                                </td>
+                                <td class="border border-slate-200 p-2 text-center"><input type="radio" name="eval_4" value="1" class="w-4 h-4 text-emerald-600 cursor-pointer"></td>
+                                <td class="border border-slate-200 p-2 text-center"><input type="radio" name="eval_4" value="2" class="w-4 h-4 text-emerald-600 cursor-pointer"></td>
+                                <td class="border border-slate-200 p-2 text-center"><input type="radio" name="eval_4" value="3" class="w-4 h-4 text-emerald-600 cursor-pointer"></td>
+                                <td class="border border-slate-200 p-2 text-center"><input type="radio" name="eval_4" value="4" class="w-4 h-4 text-emerald-600 cursor-pointer"></td>
+                            </tr>
+                            <!-- Aspek 5 -->
+                            <tr class="hover:bg-slate-50">
+                                <td class="border border-slate-200 p-3">
+                                    <strong class="text-slate-800">Beradaptasi:</strong>
+                                    <span class="text-slate-600 block text-xs mt-0.5">Saya mencoba cara lain saat cara pertama belum berhasil</span>
+                                </td>
+                                <td class="border border-slate-200 p-2 text-center"><input type="radio" name="eval_5" value="1" class="w-4 h-4 text-emerald-600 cursor-pointer"></td>
+                                <td class="border border-slate-200 p-2 text-center"><input type="radio" name="eval_5" value="2" class="w-4 h-4 text-emerald-600 cursor-pointer"></td>
+                                <td class="border border-slate-200 p-2 text-center"><input type="radio" name="eval_5" value="3" class="w-4 h-4 text-emerald-600 cursor-pointer"></td>
+                                <td class="border border-slate-200 p-2 text-center"><input type="radio" name="eval_5" value="4" class="w-4 h-4 text-emerald-600 cursor-pointer"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- BAGIAN 4: PEMANTAUAN WALI KELAS (DIISI SETIAP PEKAN)      -->
+        <!-- ========================================================= -->
+        <section id="content-bagian4" class="tab-content hidden bg-white rounded-xl shadow-sm border border-slate-200 p-5 sm:p-6 card-box">
+            <div class="border-b border-slate-200 pb-3 mb-5">
+                <h3 class="text-lg font-bold text-slate-900">Bagian 4. Pemantauan Wali Kelas</h3>
+                <p class="text-xs text-slate-500">Diisi oleh Wali Kelas setiap hari Jumat atau Senin berikutnya.</p>
+            </div>
+
+            <!-- Panduan Umpan Balik -->
+            <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-6 text-xs text-blue-900 space-y-1.5">
+                <p class="font-bold flex items-center gap-1.5 text-sm">
+                    <i data-lucide="message-square-heart" class="w-4 h-4 text-blue-600"></i> Panduan Umpan Balik Wali Kelas:
+                </p>
+                <ol class="list-decimal list-inside space-y-1 pl-1">
+                    <li>Sebutkan <strong>satu hal baik</strong> yang terlihat dari jurnal murid.</li>
+                    <li>Ajukan <strong>satu pertanyaan pemantik</strong>, misalnya: <em>"Apa yang bisa kamu coba pekan depan agar waktu belajarmu lebih teratur?"</em></li>
+                    <li>Tentukan <strong>satu langkah kecil</strong> yang disepakati bersama murid.</li>
+                </ol>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Tanggal Dibaca Wali Kelas</label>
+                    <input type="date" id="b4_date_read" class="w-full p-2.5 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Paraf / Verifikasi Wali Kelas</label>
+                    <input type="text" id="b4_teacher_sign" placeholder="Nama / Kode Verifikasi Wali Kelas..." class="w-full p-2.5 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+                    <label class="block text-sm font-semibold text-slate-800 mb-1">
+                        Catatan / Umpan Balik Wali Kelas (Satu kekuatan dan satu saran)
+                    </label>
+                    <textarea id="b4_feedback" rows="3" placeholder="Tuliskan apresiasi kekuatan murid dan pertanyaan pemantik..." class="w-full p-3 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                </div>
+
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+                    <label class="block text-sm font-semibold text-slate-800 mb-1">
+                        Tindak Lanjut yang Disepakati Bersama
+                    </label>
+                    <textarea id="b4_followup" rows="2" placeholder="Satu langkah kecil yang disepakati untuk pekan depan..." class="w-full p-3 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- BAGIAN 5: REKAP BULANAN                                   -->
+        <!-- ========================================================= -->
+        <section id="content-bagian5" class="tab-content hidden bg-white rounded-xl shadow-sm border border-slate-200 p-5 sm:p-6 card-box">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-200 pb-3 mb-5 gap-3">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900">Bagian 5. Rekap Bulanan</h3>
+                    <p class="text-xs text-slate-500">Diisi setiap akhir bulan oleh murid bersama wali kelas, dan diparaf orang tua/wali.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <select id="b5_month" class="px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-sm font-medium">
+                        <option value="Juli">Juli</option>
+                        <option value="Agustus">Agustus</option>
+                        <option value="September">September</option>
+                        <option value="Oktober">Oktober</option>
+                        <option value="November">November</option>
+                        <option value="Desember" selected>Desember</option>
+                        <option value="Januari">Januari</option>
+                        <option value="Februari">Februari</option>
+                        <option value="Maret">Maret</option>
+                        <option value="April">April</option>
+                        <option value="Mei">Mei</option>
+                        <option value="Juni">Juni</option>
+                    </select>
+                    <input type="number" id="b5_year" value="2026" class="w-24 px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-sm font-medium">
+                </div>
+            </div>
+
+            <!-- Tabel Rekap 4 Pekan -->
+            <div class="overflow-x-auto mb-6">
+                <table class="w-full border-collapse border border-slate-200 text-sm min-w-[600px]">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-800 text-xs uppercase">
+                            <th class="border border-slate-200 p-2.5 text-center w-20">Pekan</th>
+                            <th class="border border-slate-200 p-2.5 text-center w-44">Rata-rata Skor<br>Penilaian Diri (1-4)</th>
+                            <th class="border border-slate-200 p-2.5 text-center w-44">Tujuan Tercapai<br>(Ya / Sebagian / Belum)</th>
+                            <th class="border border-slate-200 p-2.5 text-left">Kegiatan Mandiri yang Menonjol</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200">
+                        <tr>
+                            <td class="border border-slate-200 p-2.5 text-center font-bold bg-slate-50">1</td>
+                            <td class="border border-slate-200 p-2"><input type="number" step="0.1" min="1" max="4" id="b5_w1_score" placeholder="0.0" class="w-full p-1.5 text-center border border-slate-200 rounded"></td>
+                            <td class="border border-slate-200 p-2">
+                                <select id="b5_w1_status" class="w-full p-1.5 border border-slate-200 rounded bg-white">
+                                    <option value="">- Pilih -</option>
+                                    <option value="Ya">Ya</option>
+                                    <option value="Sebagian">Sebagian</option>
+                                    <option value="Belum">Belum</option>
+                                </select>
+                            </td>
+                            <td class="border border-slate-200 p-2"><input type="text" id="b5_w1_highlight" placeholder="Tuliskan kegiatan menonjol..." class="w-full p-1.5 border border-slate-200 rounded"></td>
+                        </tr>
+                        <tr>
+                            <td class="border border-slate-200 p-2.5 text-center font-bold bg-slate-50">2</td>
+                            <td class="border border-slate-200 p-2"><input type="number" step="0.1" min="1" max="4" id="b5_w2_score" placeholder="0.0" class="w-full p-1.5 text-center border border-slate-200 rounded"></td>
+                            <td class="border border-slate-200 p-2">
+                                <select id="b5_w2_status" class="w-full p-1.5 border border-slate-200 rounded bg-white">
+                                    <option value="">- Pilih -</option>
+                                    <option value="Ya">Ya</option>
+                                    <option value="Sebagian">Sebagian</option>
+                                    <option value="Belum">Belum</option>
+                                </select>
+                            </td>
+                            <td class="border border-slate-200 p-2"><input type="text" id="b5_w2_highlight" placeholder="Tuliskan kegiatan menonjol..." class="w-full p-1.5 border border-slate-200 rounded"></td>
+                        </tr>
+                        <tr>
+                            <td class="border border-slate-200 p-2.5 text-center font-bold bg-slate-50">3</td>
+                            <td class="border border-slate-200 p-2"><input type="number" step="0.1" min="1" max="4" id="b5_w3_score" placeholder="0.0" class="w-full p-1.5 text-center border border-slate-200 rounded"></td>
+                            <td class="border border-slate-200 p-2">
+                                <select id="b5_w3_status" class="w-full p-1.5 border border-slate-200 rounded bg-white">
+                                    <option value="">- Pilih -</option>
+                                    <option value="Ya">Ya</option>
+                                    <option value="Sebagian">Sebagian</option>
+                                    <option value="Belum">Belum</option>
+                                </select>
+                            </td>
+                            <td class="border border-slate-200 p-2"><input type="text" id="b5_w3_highlight" placeholder="Tuliskan kegiatan menonjol..." class="w-full p-1.5 border border-slate-200 rounded"></td>
+                        </tr>
+                        <tr>
+                            <td class="border border-slate-200 p-2.5 text-center font-bold bg-slate-50">4</td>
+                            <td class="border border-slate-200 p-2"><input type="number" step="0.1" min="1" max="4" id="b5_w4_score" placeholder="0.0" class="w-full p-1.5 text-center border border-slate-200 rounded"></td>
+                            <td class="border border-slate-200 p-2">
+                                <select id="b5_w4_status" class="w-full p-1.5 border border-slate-200 rounded bg-white">
+                                    <option value="">- Pilih -</option>
+                                    <option value="Ya">Ya</option>
+                                    <option value="Sebagian">Sebagian</option>
+                                    <option value="Belum">Belum</option>
+                                </select>
+                            </td>
+                            <td class="border border-slate-200 p-2"><input type="text" id="b5_w4_highlight" placeholder="Tuliskan kegiatan menonjol..." class="w-full p-1.5 border border-slate-200 rounded"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Tanya Jawab Bulanan -->
+            <div class="space-y-4 mb-6">
+                <h4 class="font-bold text-slate-800 text-sm uppercase tracking-wider">Tanya Jawab Bulanan</h4>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Perkembangan kemandirian saya bulan ini</label>
+                        <textarea id="b5_growth" rows="3" class="w-full p-2.5 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                    </div>
+                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Kebiasaan mandiri yang ingin saya pertahankan</label>
+                        <textarea id="b5_keep_habit" rows="3" class="w-full p-2.5 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                    </div>
+                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Target kemandirian bulan depan</label>
+                        <textarea id="b5_next_target" rows="3" class="w-full p-2.5 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Komentar Wali Kelas</label>
+                        <textarea id="b5_teacher_comment" rows="2" class="w-full p-2.5 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                    </div>
+                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Komentar Orang Tua/Wali (dukungan yang dapat diberikan di rumah)</label>
+                        <textarea id="b5_parent_comment" rows="2" class="w-full p-2.5 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kolom Paraf -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-slate-200">
+                <div class="p-3 border border-slate-200 rounded-lg text-center bg-slate-50/50">
+                    <p class="text-xs font-semibold text-slate-600 mb-6">Paraf Murid</p>
+                    <input type="text" id="b5_sign_student" placeholder="(Nama Terang)" class="w-full text-center text-xs bg-transparent border-b border-slate-300 focus:outline-none">
+                </div>
+                <div class="p-3 border border-slate-200 rounded-lg text-center bg-slate-50/50">
+                    <p class="text-xs font-semibold text-slate-600 mb-6">Paraf Wali Kelas</p>
+                    <input type="text" id="b5_sign_teacher" placeholder="(Nama Terang)" class="w-full text-center text-xs bg-transparent border-b border-slate-300 focus:outline-none">
+                </div>
+                <div class="p-3 border border-slate-200 rounded-lg text-center bg-slate-50/50">
+                    <p class="text-xs font-semibold text-slate-600 mb-6">Paraf Orang Tua / Wali</p>
+                    <input type="text" id="b5_sign_parent" placeholder="(Nama Terang)" class="w-full text-center text-xs bg-transparent border-b border-slate-300 focus:outline-none">
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer Info Cetak -->
+    <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 text-center text-xs text-slate-400 no-print">
+        <p>Format cetak yang disarankan: ukuran A5 atau A4 dilipat, hitam-putih, jilid staples (Bagian 1-4 sebanyak 18-20 lembar/semester, Bagian 5 sebanyak 5-6 lembar).</p>
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 1: KONFIGURASI SUPABASE & PANDUAN SQL               -->
+    <!-- ========================================================= -->
+    <div id="supabase-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200">
+            <div class="p-5 border-b border-slate-200 flex justify-between items-center sticky top-0 bg-white z-10">
+                <div class="flex items-center gap-2">
+                    <div class="bg-emerald-100 text-emerald-700 p-1.5 rounded-lg">
+                        <i data-lucide="database" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-900">Integrasi Database Supabase</h3>
+                </div>
+                <button onclick="closeSupabaseModal()" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-5 space-y-5 text-sm">
+                <p class="text-slate-600 text-xs leading-relaxed">
+                    Aplikasi ini dapat berjalan langsung di <strong>GitHub Pages</strong>. Untuk menyimpan data jurnal murid secara online ke cloud, masukkan kredensial proyek <strong>Supabase</strong> Anda di bawah ini.
+                </p>
+
+                <!-- Form Input Kredensial -->
+                <div class="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Supabase Project URL</label>
+                        <input type="url" id="sb_url_input" placeholder="https://xxxxxxxxxxxx.supabase.co" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Supabase Anon Public Key</label>
+                        <input type="text" id="sb_key_input" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button onclick="disconnectSupabase()" class="px-3 py-1.5 text-xs text-red-600 hover:bg-red-50 rounded-lg font-medium transition">Putuskan Koneksi</button>
+                        <button onclick="saveSupabaseConfig()" class="px-4 py-1.5 text-xs bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg font-semibold shadow-sm transition">Simpan & Hubungkan</button>
+                    </div>
+                </div>
+
+                <!-- Panduan SQL Setup untuk Supabase -->
+                <div>
+                    <div class="flex justify-between items-center mb-1.5">
+                        <span class="text-xs font-bold text-slate-800">Script SQL Tabel Supabase (Jalankan di SQL Editor Supabase):</span>
+                        <button onclick="copySqlScript()" class="text-xs text-emerald-700 hover:text-emerald-800 font-semibold flex items-center gap-1">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin SQL
+                        </button>
+                    </div>
+                    <pre id="sql-script-box" class="bg-slate-900 text-emerald-400 p-3.5 rounded-xl text-[11px] font-mono overflow-x-auto leading-relaxed">CREATE TABLE IF NOT EXISTS jurnal_kemandirian (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  student_name TEXT NOT NULL,
+  student_class TEXT NOT NULL,
+  homeroom_teacher TEXT,
+  semester_year TEXT,
+  week_number INTEGER NOT NULL,
+  journal_data JSONB NOT NULL,
+  updated_at TIMESTAMPTZ DEFAULT NOW(),
+  UNIQUE(student_name, student_class, week_number)
+);
+
+-- Aktifkan akses publik (sesuaikan RLS jika memakai Supabase Auth)
+ALTER TABLE jurnal_kemandirian ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Akses Penuh Jurnal" ON jurnal_kemandirian FOR ALL USING (true) WITH CHECK (true);</pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 2: LAMPIRAN CONTOH TUJUAN BELAJAR HARIAN            -->
+    <!-- ========================================================= -->
+    <div id="examples-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="p-5 border-b border-slate-200 flex justify-between items-center bg-slate-50">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="lightbulb" class="w-5 h-5 text-amber-500"></i>
+                    <h3 class="font-bold text-slate-900">Lampiran: Contoh Tujuan Belajar Harian</h3>
+                </div>
+                <button onclick="closeTeacherExamples()" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-5 overflow-x-auto">
+                <table class="w-full border-collapse border border-slate-200 text-sm">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-800 text-xs uppercase">
+                            <th class="border border-slate-200 p-3 text-left w-1/3">Mata Pelajaran</th>
+                            <th class="border border-slate-200 p-3 text-left">Contoh Tujuan Belajar yang Ditulis Murid</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200 text-slate-700">
+                        <tr>
+                            <td class="border border-slate-200 p-3 font-semibold">Matematika</td>
+                            <td class="border border-slate-200 p-3">Saya dapat menyelesaikan 5 soal persamaan linear dan memeriksa jawaban sendiri.</td>
+                        </tr>
+                        <tr>
+                            <td class="border border-slate-200 p-3 font-semibold">Bahasa Indonesia</td>
+                            <td class="border border-slate-200 p-3">Saya dapat menulis satu paragraf deskripsi dengan kalimat utama yang jelas.</td>
+                        </tr>
+                        <tr>
+                            <td class="border border-slate-200 p-3 font-semibold">IPA</td>
+                            <td class="border border-slate-200 p-3">Saya dapat menjelaskan perbedaan sel hewan dan sel tumbuhan dengan kata-kata sendiri.</td>
+                        </tr>
+                        <tr>
+                            <td class="border border-slate-200 p-3 font-semibold">IPS</td>
+                            <td class="border border-slate-200 p-3">Saya dapat menyebutkan tiga penyebab perubahan sosial di lingkungan saya.</td>
+                        </tr>
+                        <tr>
+                            <td class="border border-slate-200 p-3 font-semibold">Bahasa Inggris</td>
+                            <td class="border border-slate-200 p-3">Saya dapat memperkenalkan diri dalam lima kalimat tanpa membaca catatan.</td>
+                        </tr>
+                        <tr>
+                            <td class="border border-slate-200 p-3 font-semibold">PJOK</td>
+                            <td class="border border-slate-200 p-3">Saya dapat menyusun jadwal latihan kebugaran mingguan dan mengikutinya.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5 transform translate-y-20 opacity-0 transition-all duration-300 z-50 no-print">
+        <i id="toast-icon" data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toast-message">Data berhasil disimpan!</span>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- JAVASCRIPT LOGIC                                          -->
+    <!-- ========================================================= -->
+    <script>
+        // Inisialisasi Ikon Lucide
+        lucide.createIcons();
+
+        // Variabel Global Supabase
+        // Anda juga bisa mengisi hardcode URL dan Key di sini sebelum upload ke GitHub jika diinginkan:
+        const DEFAULT_SUPABASE_URL = ""; 
+        const DEFAULT_SUPABASE_ANON_KEY = "";
+
+        let supabaseClient = null;
+        let isCloudConnected = false;
+
+        // Daftar baris default Bagian 2 sesuai dokumen (Senin x2, Selasa x2, Rabu x2, Kamis x2, Jumat x2)
+        const defaultDays = [
+            "Senin", "Senin",
+            "Selasa", "Selasa",
+            "Rabu", "Rabu",
+            "Kamis", "Kamis",
+            "Jumat", "Jumat"
+        ];
+
+        // Inisialisasi saat halaman dimuat
+        window.addEventListener('DOMContentLoaded', () => {
+            populateWeekDropdown();
+            initDailyLogTable(defaultDays.map(day => ({ day, subject: '', goal: '', result: '', initiative: '' })));
+            initSupabaseConnection();
+            loadLocalDraft();
+        });
+
+        // Isi pilihan Pekan 1 sampai 20
+        function populateWeekDropdown() {
+            const select = document.getElementById('week_number');
+            for (let i = 1; i <= 20; i++) {
+                const opt = document.createElement('option');
+                opt.value = i;
+                opt.textContent = i;
+                select.appendChild(opt);
+            }
+        }
+
+        // Navigasi Tab
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById('content-' + tabId).classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-emerald-600', 'text-white', 'shadow-sm');
+                btn.classList.add('bg-white', 'text-slate-600', 'border', 'border-slate-200');
+                const badge = btn.querySelector('span');
+                if (badge) {
+                    badge.classList.remove('bg-white/20', 'text-white');
+                    badge.classList.add('bg-slate-200', 'text-slate-700');
+                }
+            });
+
+            const activeBtn = document.getElementById('tab-' + tabId);
+            activeBtn.classList.remove('bg-white', 'text-slate-600', 'border', 'border-slate-200');
+            activeBtn.classList.add('bg-emerald-600', 'text-white', 'shadow-sm');
+            const activeBadge = activeBtn.querySelector('span');
+            if (activeBadge) {
+                activeBadge.classList.remove('bg-slate-200', 'text-slate-700');
+                activeBadge.classList.add('bg-white/20', 'text-white');
+            }
+        }
+
+        // Toggle Panduan & Modal Contoh
+        function toggleGuide() {
+            document.getElementById('guide-section').classList.toggle('hidden');
+        }
+        function openTeacherExamples() {
+            document.getElementById('examples-modal').classList.remove('hidden');
+        }
+        function closeTeacherExamples() {
+            document.getElementById('examples-modal').classList.add('hidden');
+        }
+
+        // Render Tabel Bagian 2 (Catatan Harian)
+        function initDailyLogTable(rowsData) {
+            const tbody = document.getElementById('daily-log-body');
+            tbody.innerHTML = '';
+            rowsData.forEach((row, index) => {
+                appendDailyRowElement(row, index);
+            });
+            lucide.createIcons();
+        }
+
+        function appendDailyRowElement(row = { day: '', subject: '', goal: '', result: '', initiative: '' }) {
+            const tbody = document.getElementById('daily-log-body');
+            const tr = document.createElement('tr');
+            tr.className = "hover:bg-slate-50/80 transition daily-row";
+            tr.innerHTML = `
+                <td class="p-2">
+                    <input type="text" value="${escapeHtml(row.day)}" placeholder="Hari / Tgl" class="row-day w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-md text-xs font-medium focus:outline-none focus:ring-1 focus:ring-emerald-500">
+                </td>
+                <td class="p-2">
+                    <input type="text" value="${escapeHtml(row.subject)}" placeholder="Mapel..." class="row-subject w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-md text-xs focus:outline-none focus:ring-1 focus:ring-emerald-500">
+                </td>
+                <td class="p-2">
+                    <input type="text" value="${escapeHtml(row.goal)}" placeholder="Tujuan belajar hari ini..." class="row-goal w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-md text-xs focus:outline-none focus:ring-1 focus:ring-emerald-500">
+                </td>
+                <td class="p-2 text-center">
+                    <select class="row-result px-2 py-1.5 bg-white border border-slate-300 rounded-md text-xs font-bold text-center focus:outline-none focus:ring-1 focus:ring-emerald-500">
+                        <option value="" ${row.result === '' ? 'selected' : ''}>-</option>
+                        <option value="✓" ${row.result === '✓' ? 'selected' : ''}>✓ (Tercapai)</option>
+                        <option value="½" ${row.result === '½' ? 'selected' : ''}>½ (Sebagian)</option>
+                        <option value="X" ${row.result === 'X' ? 'selected' : ''}>X (Belum)</option>
+                    </select>
+                </td>
+                <td class="p-2">
+                    <input type="text" value="${escapeHtml(row.initiative)}" placeholder="Bertanya, mencari sumber..." class="row-initiative w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-md text-xs focus:outline-none focus:ring-1 focus:ring-emerald-500">
+                </td>
+                <td class="p-2 text-center no-print">
+                    <button onclick="this.closest('tr').remove()" class="text-slate-400 hover:text-red-500 p-1 rounded transition" title="Hapus baris">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        }
+
+        function addDailyRow() {
+            appendDailyRowElement();
+            lucide.createIcons();
+        }
+
+        // Hitung Rata-rata Skor Penilaian Diri (Bagian 3)
+        function calculateSelfEvalAverage() {
+            let total = 0;
+            let count = 0;
+            for (let i = 1; i <= 5; i++) {
+                const selected = document.querySelector(`input[name="eval_${i}"]:checked`);
+                if (selected) {
+                    total += parseInt(selected.value, 10);
+                    count++;
+                }
+            }
+            const avg = count > 0 ? (total / count).toFixed(1) : "0.0";
+            document.getElementById('self-eval-avg').textContent = avg;
+            return avg;
+        }
+
+        // Kumpulkan Seluruh Data Form Menjadi Objek JSON
+        function collectFormData() {
+            // Cara belajar checkbox
+            const selectedMethods = Array.from(document.querySelectorAll('input[name="b1_methods"]:checked')).map(cb => cb.value);
+
+            // Baris catatan harian
+            const dailyLogs = Array.from(document.querySelectorAll('.daily-row')).map(tr => ({
+                day: tr.querySelector('.row-day').value,
+                subject: tr.querySelector('.row-subject').value,
+                goal: tr.querySelector('.row-goal').value,
+                result: tr.querySelector('.row-result').value,
+                initiative: tr.querySelector('.row-initiative').value
+            }));
+
+            // Status pencapaian bagian 3
+            const achievedRadio = document.querySelector('input[name="b3_achieved_status"]:checked');
+
+            // Skor penilaian diri
+            const scores = {};
+            for (let i = 1; i <= 5; i++) {
+                const r = document.querySelector(`input[name="eval_${i}"]:checked`);
+                scores[`eval_${i}`] = r ? parseInt(r.value, 10) : null;
+            }
+
+            return {
+                identity: {
+                    student_name: document.getElementById('student_name').value.trim(),
+                    student_class: document.getElementById('student_class').value.trim(),
+                    homeroom_teacher: document.getElementById('homeroom_teacher').value.trim(),
+                    semester_year: document.getElementById('semester_year').value.trim(),
+                    week_number: parseInt(document.getElementById('week_number').value, 10),
+                    date_start: document.getElementById('date_start').value,
+                    date_end: document.getElementById('date_end').value
+                },
+                bagian1: {
+                    goal: document.getElementById('b1_goal').value,
+                    subject: document.getElementById('b1_subject').value,
+                    methods: selectedMethods,
+                    schedule: document.getElementById('b1_schedule').value,
+                    tasks: document.getElementById('b1_tasks').value,
+                    obstacles: document.getElementById('b1_obstacles').value
+                },
+                bagian2: {
+                    logs: dailyLogs,
+                    teacher_sign: document.getElementById('b2_teacher_sign').value
+                },
+                bagian3: {
+                    achieved_status: achievedRadio ? achievedRadio.value : '',
+                    achieved_desc: document.getElementById('b3_achieved_desc').value,
+                    best_method: document.getElementById('b3_best_method').value,
+                    tasks_status: document.getElementById('b3_tasks_status').value,
+                    proud_of: document.getElementById('b3_proud_of').value,
+                    improvement: document.getElementById('b3_improvement').value,
+                    help_needed: document.getElementById('b3_help_needed').value,
+                    scores: scores,
+                    average_score: calculateSelfEvalAverage()
+                },
+                bagian4: {
+                    date_read: document.getElementById('b4_date_read').value,
+                    teacher_sign: document.getElementById('b4_teacher_sign').value,
+                    feedback: document.getElementById('b4_feedback').value,
+                    followup: document.getElementById('b4_followup').value
+                },
+                bagian5: {
+                    month: document.getElementById('b5_month').value,
+                    year: document.getElementById('b5_year').value,
+                    weeks: [1, 2, 3, 4].map(w => ({
+                        score: document.getElementById(`b5_w${w}_score`).value,
+                        status: document.getElementById(`b5_w${w}_status`).value,
+                        highlight: document.getElementById(`b5_w${w}_highlight`).value
+                    })),
+                    growth: document.getElementById('b5_growth').value,
+                    keep_habit: document.getElementById('b5_keep_habit').value,
+                    next_target: document.getElementById('b5_next_target').value,
+                    teacher_comment: document.getElementById('b5_teacher_comment').value,
+                    parent_comment: document.getElementById('b5_parent_comment').value,
+                    sign_student: document.getElementById('b5_sign_student').value,
+                    sign_teacher: document.getElementById('b5_sign_teacher').value,
+                    sign_parent: document.getElementById('b5_sign_parent').value
+                }
+            };
+        }
+
+        // Terapkan Objek JSON ke Form UI
+        function populateFormData(data) {
+            if (!data) return;
+
+            if (data.identity) {
+                document.getElementById('student_name').value = data.identity.student_name || '';
+                document.getElementById('student_class').value = data.identity.student_class || '';
+                document.getElementById('homeroom_teacher').value = data.identity.homeroom_teacher || '';
+                document.getElementById('semester_year').value = data.identity.semester_year || 'Ganjil / 2026-2027';
+                if (data.identity.week_number) document.getElementById('week_number').value = data.identity.week_number;
+                document.getElementById('date_start').value = data.identity.date_start || '';
+                document.getElementById('date_end').value = data.identity.date_end || '';
+            }
+
+            if (data.bagian1) {
+                document.getElementById('b1_goal').value = data.bagian1.goal || '';
+                document.getElementById('b1_subject').value = data.bagian1.subject || '';
+                document.querySelectorAll('input[name="b1_methods"]').forEach(cb => {
+                    cb.checked = (data.bagian1.methods || []).includes(cb.value);
+                });
+                document.getElementById('b1_schedule').value = data.bagian1.schedule || '';
+                document.getElementById('b1_tasks').value = data.bagian1.tasks || '';
+                document.getElementById('b1_obstacles').value = data.bagian1.obstacles || '';
+            }
+
+            if (data.bagian2) {
+                if (data.bagian2.logs && data.bagian2.logs.length > 0) {
+                    initDailyLogTable(data.bagian2.logs);
+                }
+                document.getElementById('b2_teacher_sign').value = data.bagian2.teacher_sign || '';
+            }
+
+            if (data.bagian3) {
+                document.querySelectorAll('input[name="b3_achieved_status"]').forEach(r => {
+                    r.checked = (r.value === data.bagian3.achieved_status);
+                });
+                document.getElementById('b3_achieved_desc').value = data.bagian3.achieved_desc || '';
+                document.getElementById('b3_best_method').value = data.bagian3.best_method || '';
+                document.getElementById('b3_tasks_status').value = data.bagian3.tasks_status || '';
+                document.getElementById('b3_proud_of').value = data.bagian3.proud_of || '';
+                document.getElementById('b3_improvement').value = data.bagian3.improvement || '';
+                document.getElementById('b3_help_needed').value = data.bagian3.help_needed || '';
+
+                if (data.bagian3.scores) {
+                    for (let i = 1; i <= 5; i++) {
+                        const val = data.bagian3.scores[`eval_${i}`];
+                        document.querySelectorAll(`input[name="eval_${i}"]`).forEach(r => {
+                            r.checked = (parseInt(r.value, 10) === val);
+                        });
+                    }
+                    calculateSelfEvalAverage();
+                }
+            }
+
+            if (data.bagian4) {
+                document.getElementById('b4_date_read').value = data.bagian4.date_read || '';
+                document.getElementById('b4_teacher_sign').value = data.bagian4.teacher_sign || '';
+                document.getElementById('b4_feedback').value = data.bagian4.feedback || '';
+                document.getElementById('b4_followup').value = data.bagian4.followup || '';
+            }
+
+            if (data.bagian5) {
+                if (data.bagian5.month) document.getElementById('b5_month').value = data.bagian5.month;
+                if (data.bagian5.year) document.getElementById('b5_year').value = data.bagian5.year;
+                if (data.bagian5.weeks) {
+                    data.bagian5.weeks.forEach((wData, idx) => {
+                        const w = idx + 1;
+                        document.getElementById(`b5_w${w}_score`).value = wData.score || '';
+                        document.getElementById(`b5_w${w}_status`).value = wData.status || '';
+                        document.getElementById(`b5_w${w}_highlight`).value = wData.highlight || '';
+                    });
+                }
+                document.getElementById('b5_growth').value = data.bagian5.growth || '';
+                document.getElementById('b5_keep_habit').value = data.bagian5.keep_habit || '';
+                document.getElementById('b5_next_target').value = data.bagian5.next_target || '';
+                document.getElementById('b5_teacher_comment').value = data.bagian5.teacher_comment || '';
+                document.getElementById('b5_parent_comment').value = data.bagian5.parent_comment || '';
+                document.getElementById('b5_sign_student').value = data.bagian5.sign_student || '';
+                document.getElementById('b5_sign_teacher').value = data.bagian5.sign_teacher || '';
+                document.getElementById('b5_sign_parent').value = data.bagian5.sign_parent || '';
+            }
+        }
+
+        // =========================================================
+        // INTEGRASI SUPABASE & PENYIMPANAN
+        // =========================================================
+
+        function openSupabaseModal() {
+            document.getElementById('sb_url_input').value = localStorage.getItem('smpn3wates_sb_url') || DEFAULT_SUPABASE_URL;
+            document.getElementById('sb_key_input').value = localStorage.getItem('smpn3wates_sb_key') || DEFAULT_SUPABASE_ANON_KEY;
+            document.getElementById('supabase-modal').classList.remove('hidden');
+        }
+
+        function closeSupabaseModal() {
+            document.getElementById('supabase-modal').classList.add('hidden');
+        }
+
+        function saveSupabaseConfig() {
+            const url = document.getElementById('sb_url_input').value.trim();
+            const key = document.getElementById('sb_key_input').value.trim();
+
+            if (!url || !key) {
+                showToast("Harap isi URL dan Anon Key Supabase!", "error");
+                return;
+            }
+
+            localStorage.setItem('smpn3wates_sb_url', url);
+            localStorage.setItem('smpn3wates_sb_key', key);
+            initSupabaseConnection();
+            closeSupabaseModal();
+        }
+
+        function disconnectSupabase() {
+            localStorage.removeItem('smpn3wates_sb_url');
+            localStorage.removeItem('smpn3wates_sb_key');
+            supabaseClient = null;
+            isCloudConnected = false;
+            updateDbBadge(false);
+            closeSupabaseModal();
+            showToast("Koneksi Supabase diputuskan.", "info");
+        }
+
+        function initSupabaseConnection() {
+            const url = localStorage.getItem('smpn3wates_sb_url') || DEFAULT_SUPABASE_URL;
+            const key = localStorage.getItem('smpn3wates_sb_key') || DEFAULT_SUPABASE_ANON_KEY;
+
+            if (url && key && window.supabase) {
+                try {
+                    supabaseClient = window.supabase.createClient(url, key);
+                    isCloudConnected = true;
+                    updateDbBadge(true);
+                } catch (err) {
+                    console.error("Supabase init error:", err);
+                    isCloudConnected = false;
+                    updateDbBadge(false);
+                }
+            } else {
+                isCloudConnected = false;
+                updateDbBadge(false);
+            }
+        }
+
+        function updateDbBadge(connected) {
+            const indicator = document.getElementById('db-indicator');
+            const text = document.getElementById('db-status-text');
+            const loadBtn = document.getElementById('btn-load-cloud');
+
+            if (connected) {
+                indicator.classList.remove('bg-amber-400');
+                indicator.classList.add('bg-emerald-400');
+                text.textContent = "Supabase Terhubung";
+                loadBtn.classList.remove('hidden');
+            } else {
+                indicator.classList.remove('bg-emerald-400');
+                indicator.classList.add('bg-amber-400');
+                text.textContent = "Mode Lokal (Klik Setup DB)";
+                loadBtn.classList.add('hidden');
+            }
+        }
+
+        // Simpan Data (Ke Browser & Supabase jika terhubung)
+        async function saveJournalData() {
+            const data = collectFormData();
+            const week = data.identity.week_number;
+
+            // 1. Selalu simpan cadangan di browser per pekan
+            localStorage.setItem(`smpn3wates_jurnal_pekan_${week}`, JSON.stringify(data));
+
+            // 2. Jika Supabase terhubung, simpan ke tabel jurnal_kemandirian
+            if (isCloudConnected && supabaseClient) {
+                if (!data.identity.student_name || !data.identity.student_class) {
+                    showToast("Tersimpan di lokal. Isi Nama & Kelas untuk simpan ke Supabase!", "error");
+                    return;
+                }
+
+                try {
+                    const { error } = await supabaseClient
+                        .from('jurnal_kemandirian')
+                        .upsert({
+                            student_name: data.identity.student_name,
+                            student_class: data.identity.student_class,
+                            homeroom_teacher: data.identity.homeroom_teacher,
+                            semester_year: data.identity.semester_year,
+                            week_number: week,
+                            journal_data: data,
+                            updated_at: new Date().toISOString()
+                        }, { onConflict: 'student_name,student_class,week_number' });
+
+                    if (error) throw error;
+                    showToast(`Jurnal Pekan ke-${week} berhasil disimpan ke Supabase!`, "success");
+                } catch (err) {
+                    console.error("Supabase save error:", err);
+                    showToast("Gagal simpan ke Supabase: " + err.message, "error");
+                }
+            } else {
+                showToast(`Jurnal Pekan ke-${week} tersimpan di browser!`, "success");
+            }
+        }
+
+        // Muat Data Pekan dari Supabase
+        async function loadFromSupabase() {
+            if (!isCloudConnected || !supabaseClient) return;
+
+            const name = document.getElementById('student_name').value.trim();
+            const studentClass = document.getElementById('student_class').value.trim();
+            const week = parseInt(document.getElementById('week_number').value, 10);
+
+            if (!name || !studentClass) {
+                showToast("Isi Nama Murid dan Kelas terlebih dahulu untuk memuat data.", "error");
+                return;
+            }
+
+            try {
+                const { data, error } = await supabaseClient
+                    .from('jurnal_kemandirian')
+                    .select('journal_data')
+                    .eq('student_name', name)
+                    .eq('student_class', studentClass)
+                    .eq('week_number', week)
+                    .maybeSingle();
+
+                if (error) throw error;
+
+                if (data && data.journal_data) {
+                    populateFormData(data.journal_data);
+                    showToast(`Data Pekan ke-${week} berhasil dimuat dari Supabase!`, "success");
+                } else {
+                    showToast(`Belum ada data Pekan ke-${week} di Supabase untuk murid ini.`, "info");
+                }
+            } catch (err) {
+                console.error("Supabase load error:", err);
+                showToast("Gagal memuat dari Supabase: " + err.message, "error");
+            }
+        }
+
+        // Ganti Pekan -> Muat draft lokal pekan tersebut jika ada
+        function handleWeekChange() {
+            const week = document.getElementById('week_number').value;
+            const saved = localStorage.getItem(`smpn3wates_jurnal_pekan_${week}`);
+            
+            // Simpan identitas agar tidak hilang saat berpindah pekan kosong
+            const currentIdentity = {
+                student_name: document.getElementById('student_name').value,
+                student_class: document.getElementById('student_class').value,
+                homeroom_teacher: document.getElementById('homeroom_teacher').value,
+                semester_year: document.getElementById('semester_year').value,
+                week_number: parseInt(week, 10)
+            };
+
+            if (saved) {
+                populateFormData(JSON.parse(saved));
+                showToast(`Memuat catatan lokal Pekan ke-${week}`, "info");
+            } else {
+                // Reset form bagian 1-4 untuk pekan baru
+                resetFormForNewWeek(currentIdentity);
+            }
+        }
+
+        function loadLocalDraft() {
+            const week = document.getElementById('week_number').value;
+            const saved = localStorage.getItem(`smpn3wates_jurnal_pekan_${week}`);
+            if (saved) {
+                populateFormData(JSON.parse(saved));
+            }
+        }
+
+        function resetFormForNewWeek(identity) {
+            document.getElementById('date_start').value = '';
+            document.getElementById('date_end').value = '';
+            document.getElementById('b1_goal').value = '';
+            document.getElementById('b1_subject').value = '';
+            document.querySelectorAll('input[name="b1_methods"]').forEach(cb => cb.checked = false);
+            document.getElementById('b1_schedule').value = '';
+            document.getElementById('b1_tasks').value = '';
+            document.getElementById('b1_obstacles').value = '';
+
+            initDailyLogTable(defaultDays.map(day => ({ day, subject: '', goal: '', result: '', initiative: '' })));
+            document.getElementById('b2_teacher_sign').value = '';
+
+            document.querySelectorAll('input[name="b3_achieved_status"]').forEach(r => r.checked = false);
+            document.getElementById('b3_achieved_desc').value = '';
+            document.getElementById('b3_best_method').value = '';
+            document.getElementById('b3_tasks_status').value = '';
+            document.getElementById('b3_proud_of').value = '';
+            document.getElementById('b3_improvement').value = '';
+            document.getElementById('b3_help_needed').value = '';
+            for (let i = 1; i <= 5; i++) {
+                document.querySelectorAll(`input[name="eval_${i}"]`).forEach(r => r.checked = false);
+            }
+            calculateSelfEvalAverage();
+
+            document.getElementById('b4_date_read').value = '';
+            document.getElementById('b4_teacher_sign').value = '';
+            document.getElementById('b4_feedback').value = '';
+            document.getElementById('b4_followup').value = '';
+
+            // Kembalikan identitas
+            document.getElementById('student_name').value = identity.student_name;
+            document.getElementById('student_class').value = identity.student_class;
+            document.getElementById('homeroom_teacher').value = identity.homeroom_teacher;
+            document.getElementById('semester_year').value = identity.semester_year;
+        }
+
+        // Utilitas Salin SQL
+        function copySqlScript() {
+            const sqlText = document.getElementById('sql-script-box').textContent;
+            const textarea = document.createElement('textarea');
+            textarea.value = sqlText;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showToast("Script SQL berhasil disalin!", "success");
+        }
+
+        // Utilitas Notifikasi Toast
+        function showToast(message, type = "success") {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-message');
+            const iconEl = document.getElementById('toast-icon');
+
+            msgEl.textContent = message;
+            if (type === 'error') {
+                iconEl.setAttribute('data-lucide', 'alert-circle');
+                iconEl.className = 'w-4 h-4 text-red-400';
+            } else if (type === 'info') {
+                iconEl.setAttribute('data-lucide', 'info');
+                iconEl.className = 'w-4 h-4 text-blue-400';
+            } else {
+                iconEl.setAttribute('data-lucide', 'check-circle-2');
+                iconEl.className = 'w-4 h-4 text-emerald-400';
+            }
+            lucide.createIcons();
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3500);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>
